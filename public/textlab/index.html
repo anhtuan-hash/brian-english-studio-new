@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Brian TextLab Activities</title>
+  <script>
+    (function(){
+      try {
+        var dataUrl = localStorage.getItem('bes-personal-font-data-url') || '';
+        var src = (dataUrl ? 'url("' + dataUrl.replace(/\)/g,'%29').replace(/\(/g,'%28') + '") format("truetype"),' : '') +
+          'local("1FTV HF Gesco"),local("1FTVHFGesco"),local("1FTV HF Gesco Regular"),local("1FTV-HF-Gesco"),' +
+          'url("/fonts/BrianGesco.ttf?v=6.8") format("truetype")';
+        var st = document.createElement('style');
+        st.textContent = '@font-face{font-family:"BrianGesco";src:' + src + ';font-weight:100 900;font-style:normal;font-display:swap}:root{--font:"BrianGesco","1FTV HF Gesco","1FTVHFGesco","1FTV-HF-Gesco",Inter,ui-sans-serif,system-ui,sans-serif}html,body,body *,button,input,textarea,select,option{font-family:var(--font)!important}';
+        document.head.appendChild(st);
+      } catch(e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hero">
+      <div class="brand">
+        <div class="logo-mark">B</div>
+        <div>
+          <p class="eyebrow">Brian English Toolkit</p>
+          <h1>Brian TextLab Activities</h1>
+          <p class="sub">Biến văn bản thành hoạt động tương tác cho lớp học.</p>
+        </div>
+      </div>
+      <div class="hero-actions">
+        <button class="btn soft" id="btnGuideVi">Hướng dẫn</button>
+        <button class="btn soft" id="btnGuideEn">Instructions</button>
+        <label class="style-picker">
+          Style
+          <select id="styleSelect">
+            <option value="classic">Classic</option>
+            <option value="flat" selected>Blue Flat</option>
+            <option value="focus">Focus</option>
+            <option value="print">Print</option>
+          </select>
+        </label>
+      </div>
+    </header>
+
+    <main class="grid-layout">
+      <section class="panel templates-panel">
+        <div class="panel-head">
+          <div>
+            <span class="step">1</span>
+            <h2>Choose Template</h2>
+            <p>Chọn dạng hoạt động muốn tạo.</p>
+          </div>
+          <input id="searchTemplates" class="search" placeholder="Search templates..."/>
+        </div>
+        <div id="templateGrid" class="template-grid"></div>
+        <div class="template-info">
+          <h3 id="templateTitle">Select a template</h3>
+          <p id="templateDescription">Template description appears here.</p>
+          <div class="hint" id="templateHint">Select a template for input format hints.</div>
+        </div>
+      </section>
+
+      <section class="panel input-panel">
+        <div class="panel-head">
+          <div>
+            <span class="step">2</span>
+            <h2>Your Content</h2>
+            <p>Dán hoặc nhập nội dung bên dưới.</p>
+          </div>
+          <div class="mini-actions">
+            <button class="btn ghost" id="btnSample">Load sample</button>
+            <button class="btn ghost" id="btnClear">Clear</button>
+          </div>
+        </div>
+        <textarea id="contentInput" spellcheck="false" placeholder="Chọn template để xem định dạng nhập liệu..."></textarea>
+
+        <div class="ai-lab-panel" id="aiLabPanel">
+          <div class="ai-lab-head">
+            <div>
+              <strong>AI Content Maker</strong>
+              <span id="aiProviderLabel">Dùng AI provider trong Brian English Studio</span>
+            </div>
+            <button class="btn soft" id="btnGoSettings" type="button">AI Settings</button>
+          </div>
+          <div class="ai-lab-grid">
+            <textarea id="aiInstruction" class="ai-request" rows="3" placeholder="Chọn template để hệ thống tự điền prompt mẫu phù hợp..."></textarea>
+            <select id="aiLevel" title="Mức độ ngôn ngữ">
+              <option>A2</option>
+              <option>B1</option>
+              <option>B1-B2</option>
+              <option selected>B2</option>
+              <option>B2-C1</option>
+              <option>C1</option>
+            </select>
+          </div>
+          <textarea id="aiSource" rows="3" placeholder="Nguồn/từ vựng/ghi chú thêm, có thể bỏ trống..."></textarea>
+          <div class="ai-lab-actions">
+            <button class="btn primary" id="btnGenerateAI" type="button">Tạo nội dung bằng AI</button>
+            <button class="btn ghost" id="btnUseAI" type="button" disabled>Dùng nội dung AI</button>
+            <button class="btn ghost" id="btnAppendAI" type="button" disabled>Thêm vào nội dung hiện tại</button>
+          </div>
+          <div class="ai-status" id="aiStatus">Chọn template, nhập yêu cầu rồi bấm tạo.</div>
+          <pre class="ai-output hidden" id="aiOutput"></pre>
+        </div>
+        <div class="input-tools">
+          <label class="file-upload">
+            Upload .txt/.csv
+            <input type="file" id="fileInput" accept=".txt,.csv,.tsv,.md"/>
+          </label>
+          <button class="btn ghost" id="btnNormalize">Auto clean</button>
+          <button class="btn ghost" id="btnCopyPrompt">Copy AI prompt</button>
+        </div>
+        <div class="alert hidden" id="inputAlert">Please enter content before proceeding.</div>
+      </section>
+
+      <section class="panel preview-panel">
+        <div class="panel-head">
+          <div>
+            <span class="step">3</span>
+            <h2>Activity Preview</h2>
+            <p>Xem thử và kiểm tra hoạt động.</p>
+          </div>
+          <div class="zoom-controls">
+            <button class="btn icon" id="zoomOut">−</button>
+            <span id="zoomLevel">100%</span>
+            <button class="btn icon" id="zoomIn">+</button>
+          </div>
+        </div>
+        <div class="preview-shell">
+          <div id="activityPreview" class="activity-stage empty">Activity preview appears here...</div>
+        </div>
+        <button class="btn primary wide" id="btnFinish">Looks Good! Finish & Use</button>
+      </section>
+
+      <section class="panel ready-panel" id="readyPanel">
+        <div class="panel-head">
+          <div>
+            <span class="step success">✓</span>
+            <h2>Activity Ready!</h2>
+            <p>Bản hoàn chỉnh để dùng trên lớp.</p>
+          </div>
+        </div>
+        <div id="activityReady" class="activity-stage empty">Sau khi hoàn tất, hoạt động sẽ xuất hiện tại đây.</div>
+        <div class="ready-actions">
+          <button class="btn soft" id="btnOnlineGuide">Hướng dẫn tạo bản online</button>
+          <button class="btn primary" id="btnDownload">Download my work</button>
+          <button class="btn danger" id="btnNew">Create New Activity</button>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      Brian English Studio · TextLab Activities · Offline export ready
+    </footer>
+  </div>
+
+  <dialog id="modalVi" class="modal">
+    <button class="modal-close" data-close>×</button>
+    <h3>Hướng dẫn sử dụng Brian TextLab Activities</h3>
+    <ol>
+      <li>Chọn một mẫu hoạt động ở mục <b>Choose Template</b>. Có thể tìm nhanh bằng ô search.</li>
+      <li>Dán nội dung vào <b>Your Content</b>. Mỗi mẫu có định dạng riêng, xem phần gợi ý ngay dưới template.</li>
+      <li>Preview sẽ tự động tạo. Dùng nút + / − để phóng to hoặc thu nhỏ.</li>
+      <li>Bấm <b>Looks Good! Finish & Use</b> để khóa hoạt động vào khu vực dùng chính thức.</li>
+      <li>Bấm <b>Download my work</b> để tải hoạt động thành file ZIP gồm HTML/CSS/JS, có thể dùng offline hoặc đưa lên Netlify/Vercel.</li>
+    </ol>
+  </dialog>
+
+  <dialog id="modalEn" class="modal">
+    <button class="modal-close" data-close>×</button>
+    <h3>TextLab Instructions</h3>
+    <ol>
+      <li>Choose an activity template. Use search to find a specific activity.</li>
+      <li>Paste your text using the suggested input format.</li>
+      <li>The preview updates automatically. Use zoom controls if needed.</li>
+      <li>Click <b>Looks Good! Finish & Use</b> to finalize the activity.</li>
+      <li>Click <b>Download my work</b> to export a standalone ZIP package.</li>
+    </ol>
+  </dialog>
+
+  <dialog id="modalOnline" class="modal">
+    <button class="modal-close" data-close>×</button>
+    <h3>Đưa sản phẩm lên online</h3>
+    <ol>
+      <li>Bấm <b>Download my work</b> để tải ZIP hoạt động.</li>
+      <li>Giải nén ZIP, bạn sẽ có <code>index.html</code>, <code>style.css</code>, <code>activity.js</code>.</li>
+      <li>Kéo cả thư mục lên Netlify Drop, Vercel, GitHub Pages hoặc bất kỳ hosting tĩnh nào.</li>
+      <li>Chia sẻ link cho học sinh. Hoạt động không cần database.</li>
+    </ol>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>

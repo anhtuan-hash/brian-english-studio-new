@@ -1,0 +1,26 @@
+{
+  "name": "brian-english-studio",
+  "private": true,
+  "version": "7.7.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "test": "node scripts/smoke-test.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.110.0",
+    "@vitejs/plugin-react": "^6.0.3",
+    "mammoth": "^1.12.0",
+    "pdfjs-dist": "^6.1.200",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
+    "vite": "^8.1.3"
+  },
+  "description": "Brian English Studio V7.7 - Vercel clean deploy package with locked dependencies and no node_modules/dist in repository.",
+  "engines": {
+    "node": "22.x"
+  },
+  "packageManager": "npm@10.9.2"
+}
